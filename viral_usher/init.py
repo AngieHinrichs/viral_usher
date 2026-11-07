@@ -186,7 +186,7 @@ def get_nextclade_path_columns(args_nextclade, species, is_interactive):
         if len(matches) == 0 and ' ' in species:
             # Search each word in species separately; quit if a word has matches
             for word in species.lower().split(' '):
-                if word in ["human", "virus", "fever", "genotype"] or len(word) < 3:
+                if word in ["human", "virus", "fever", "genotype", "disease"] or len(word) < 3:
                     continue
                 word_matches = search_nextclade_datasets(datasets, word)
                 if word_matches:
@@ -482,8 +482,9 @@ def get_title(args_title, is_interactive):
     if args_title:
         title = args_title
     if is_interactive:
-        title = get_input(f"\nEnter a title for your tree (optional): ")
+        title = get_input("\nEnter a title for your tree (optional): ")
     return title
+
 
 def get_workdir(args_workdir, is_interactive):
     if args_workdir:
