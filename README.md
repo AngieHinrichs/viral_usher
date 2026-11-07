@@ -15,6 +15,12 @@
 
 ## 📦 Installation
 
+Using bioconda:
+
+[![install with bioconda](https://img.shields.io/badge/install%20with-bioconda-brightgreen.svg?style=flat)](http://bioconda.github.io/recipes/viral_usher/README.html)
+
+Alternatively, it is possible to install directly from PyPi using pip:
+
 0. Install prerequisites (if not already installed)
 - Either [Apptainer](https://apptainer.org/) or [Docker](https://www.docker.com/)
 - [Python](https://www.python.org/) version 3.11 or later (we highly recommend using an environment manager such as [venv](https://docs.python.org/3/library/venv.html), [miniconda](https://www.anaconda.com/docs/getting-started/miniconda/main), [mamba](https://mamba.readthedocs.io/en/latest/installation/mamba-installation.html) etc.)
