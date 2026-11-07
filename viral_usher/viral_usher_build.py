@@ -627,6 +627,9 @@ def analyze_extra_columns(extra_metadata_cols, header, extra_metadata_date_colum
         header_set.add('country')
         header_set.add('location')
         header_set.remove('country_location')
+    if 'strain' in header_set:
+        header_set.add('gb_strain')
+        header_set.remove('strain')
     for col in extra_metadata_cols:
         if col == extra_metadata_date_column:
             extra_mapped_cols['date'] = col
@@ -1110,6 +1113,36 @@ def finalize_metadata_update(update_metadata_input, ncbi_virus_metadata,
     return metadata_out, rename_out, date_min, date_max
 
 
+def make_attribution_tsv(metadata_in):
+    """Make a tsv with unique submitter, authors and pubmed if those columns are present in the metadata."""
+    attribution_out = "attribution.tsv.gz"
+    with open_maybe_decompress(metadata_in) as m_in:
+        header = m_in.readline().rstrip('\n').split('\t')
+        submitter_idx = header.index('submitter') if 'submitter' in header else None
+        authors_idx = header.index('authors') if 'authors' in header else None
+        pubmed_idx = header.index('pubmed') if 'pubmed' in header else None
+        if submitter_idx or authors_idx or pubmed_idx:
+            start_time = start_timing(f"Making attribution file {attribution_out}...")
+            attributions = set()
+            for line in m_in:
+                fields = line.rstrip('\n').split('\t')
+                out = ""
+                if submitter_idx is not None:
+                    out += fields[submitter_idx] + '\t'
+                if authors_idx is not None:
+                    out += fields[authors_idx] + '\t'
+                if pubmed_idx is not None:
+                    out += fields[pubmed_idx] + '\t'
+                out = out[:-1] + '\n'  # Replace last tab with newline
+                attributions.add(out)
+            with gzip.open(attribution_out, 'wt') as a_out:
+                header_out = '\t'.join([header[idx] for idx in [submitter_idx, authors_idx, pubmed_idx] if idx is not None]) + '\n'
+                a_out.write(header_out)
+                for attribution in sorted(attributions):
+                    a_out.write(attribution)
+            finish_timing(start_time)
+
+
 def rename_seqs(pb_in, rename_tsv):
     pb_out = "viz.pb.gz"
     start_time = start_timing(f"Renaming sequences in {pb_in} to make {pb_out}...")
@@ -1446,6 +1479,7 @@ def main():
         metadata_tsv, rename_tsv, date_min, date_max = \
             finalize_metadata_ncbi(ncbi_virus_metadata, nextclade_assignments, nextclade_clade_columns, ref_segment,
                                    sample_names, extra_fasta_names, extra_metadata, extra_metadata_date_column)
+    make_attribution_tsv(metadata_tsv)
     viz_tree = rename_seqs(opt_tree, rename_tsv)
     dump_newick(viz_tree)
     write_output_stats(ref_acc, ref_length, gb_count, filtered_count, aligned_count, tree_tip_count)

@@ -283,7 +283,8 @@ class NcbiHelper:
                "%2Cauthors%3AAuthors_csv" +
                "%2Cstrain%3AStrain_s" +
                "%2Cserotype%3ASerotype_s" +
-               "%2Csegment%3ASegment_s"
+               "%2Csegment%3ASegment_s" +
+               "%2Cpubmed%3APubMed_ss"
                )
         # Request the URL, write results to filename
 
