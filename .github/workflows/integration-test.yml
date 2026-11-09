@@ -57,7 +57,7 @@ jobs:
         rm -rf tests/test_data/output
 
     - name: Install Apptainer
-      uses: eWaterCycle/setup-apptainer@v2
+      uses: eWaterCycle/setup-apptainer@v3
       with:
         apptainer-version: 1.5.1
 
